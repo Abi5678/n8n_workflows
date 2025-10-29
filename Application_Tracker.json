@@ -1,0 +1,256 @@
+{
+  "name": "Application_Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -80
+      ],
+      "id": "41785f2f-e006-4a23-8fb1-bfde8c93be6b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "q6SLFTlSP8dF4nKl",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1cr_K3DsbF6pFTvFxjWmk2ndvGlNqnV-eDqN6bKH4Tpc/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cr_K3DsbF6pFTvFxjWmk2ndvGlNqnV-eDqN6bKH4Tpc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job_Title": "={{ $json.output.Job_Title }}",
+            "Company": "={{ $json.output.Company }}",
+            "Date": "={{ $json.output.Date }}",
+            "Method": "={{ $json.output.Method }}",
+            "Status": "={{ $json.output.Status }}",
+            "Follow-Up": "={{ $json.output.Follow_Up }}",
+            "Notes": "={{ $json.output.Notes }}",
+            "output": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "output"
+          ],
+          "schema": [
+            {
+              "id": "Job_Title",
+              "displayName": "Job_Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Method",
+              "displayName": "Method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-Up",
+              "displayName": "Follow-Up",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        -208
+      ],
+      "id": "ee46cb50-f743-47ae-b0c2-6c5ca5518385",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pdM2AGPp9IiPYWKa",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert HR data extraction agent. Your task is to analyze the provided Job Description text and extract the following seven data points. \n\n**RULES:**\n1. Extract Job_Title and Company directly from the text.\n2. If no application date is found, use today's date ({{ $now.toISODate() }}).\n3. If no method is specified, set Method to \"N/A\".\n4. Set the Status field to \"Applied/Reviewing\" by default.\n5. Summarize the role's primary requirements into the 'Notes' field.\n\nYou **MUST** respond **ONLY** with the required JSON object, making sure it conforms to this strict schema:\n{\n  \"Job_Title\": \"string\",\n  \"Company\": \"string\",\n  \"Date\": \"string\",\n  \"Method\": \"string\",\n  \"Status\": \"string\",\n  \"Follow_Up\": \"string\",\n  \"Notes\": \"string\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        -304
+      ],
+      "id": "03a3c326-3e0e-4aba-ab0d-59e63db404b6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"Job_Title\": { \"type\": \"string\" },\n    \"Company\": { \"type\": \"string\" },\n    \"Date\": { \"type\": \"string\" },\n    \"Method\": { \"type\": \"string\" },\n    \"Status\": { \"type\": \"string\" },\n    \"Follow_Up\": { \"type\": \"string\" },\n    \"Notes\": { \"type\": \"string\" }\n  },\n  \"required\": [\"Job_Title\", \"Company\", \"Date\", \"Method\", \"Status\", \"Follow_Up\", \"Notes\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "7208aa2a-f48a-4436-a332-077a25674199",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        -272
+      ],
+      "id": "f7fe9c75-d561-45a5-88f5-50d12d48aa71",
+      "name": "When chat message received",
+      "webhookId": "ce105bbd-8455-4167-97c4-b721c1844dbc"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3b1ca0e0-b33f-4331-a720-e66f8bf949cb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c1a5f0becf5558db508fd1a395bee0b423332bce51a02537a973199872e5d736"
+  },
+  "id": "wCH91NjWSU1PtSkD",
+  "tags": []
+}
